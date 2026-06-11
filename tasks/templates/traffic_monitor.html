@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контейнер безопасности | Мониторинг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 50%, #020617 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* Навигация */
+        .nav {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 24px;
+            border-radius: 40px;
+            text-decoration: none;
+            color: #cbd5e1;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-link:hover:not(.active) {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+
+        /* Заголовок */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        .auto-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .stat-card .number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .label {
+            color: #94a3b8;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Таблица */
+        .table-wrapper {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            overflow-x: auto;
+        }
+
+        .table-wrapper h3 {
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 0.85rem;
+        }
+
+        .badge-blocked {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+
+        .badge-passed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+
+        .badge-anomaly {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+
+        code {
+            font-size: 0.7rem;
+            background: #0f172a;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            color: #475569;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <div class="logo">
+                🛡️ Security Container
+            </div>
+            <div class="nav-links">
+                <a href="/traffic/" class="nav-link active">📊 Мониторинг</a>
+                <a href="/filter_admin/" class="nav-link">👑 Админ-панель</a>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <div class="auto-badge">⚡ Автоматическая генерация трафика каждые 3 секунды</div>
+        </div>
+
+        <div class="header">
+            <h1>🔍 Мониторинг трафика</h1>
+            <p>Анализ и фильтрация входящих запросов в реальном времени</p>
+        </div>
+
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <div class="number" id="total">0</div>
+                <div class="label">Всего запросов</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="blocked">0</div>
+                <div class="label">Заблокировано</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="anomaly">0</div>
+                <div class="label">Аномалий</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">400</div>
+                <div class="label">Порог запросов/мин</div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <h3>📋 Журнал событий</h3>
+            <table id="logs-table">
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>IP</th>
+                        <th>Источник</th>
+                        <th>Операция</th>
+                        <th>Запросов</th>
+                        <th>Статус</th>
+                        <th>Аномалия</th>
+                        <th>API-ключ</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-body">
+                    <tr><td colspan="8" style="text-align: center;">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            🛡️ Контейнер безопасности | Вариант 41 | Защита от спама и DDoS
+        </footer>
+    </div>
+
+    <script>
+        function sendRequest() {
+            fetch('/traffic/', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(err => console.log('Error:', err));
+        }
+
+        function updateStats() {
+            fetch('/api/stats/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('total').innerText = data.total;
+                    document.getElementById('blocked').innerText = data.blocked;
+                    document.getElementById('anomaly').innerText = data.anomaly;
+
+                    const tbody = document.getElementById('logs-body');
+                    tbody.innerHTML = '';
+                    data.logs.slice().reverse().forEach(log => {
+                        const row = tbody.insertRow();
+                        row.insertCell(0).innerText = log.timestamp;
+                        row.insertCell(1).innerHTML = `<code>${log.ip}</code>`;
+                        row.insertCell(2).innerText = log.source_type;
+                        row.insertCell(3).innerText = log.operation_type;
+                        row.insertCell(4).innerText = log.requests_count;
+                        row.insertCell(5).innerHTML = log.status === 'blocked' ? '<span class="badge-blocked">🔒 Заблокирован</span>' : '<span class="badge-passed">✅ Пропущен</span>';
+                        row.insertCell(6).innerHTML = log.is_anomaly ? '<span class="badge-anomaly">⚠️ Аномалия</span>' : '<span class="badge-passed">Норма</span>';
+                        row.insertCell(7).innerHTML = `<code>${log.api_key.slice(0, 12)}...</code>`;
+                    });
+                });
+        }
+
+        setInterval(() => { sendRequest(); }, 3000);
+        setInterval(() => { updateStats(); }, 1000);
+        updateStats();
+        sendRequest();
+    </script>
+</body>
+</html>

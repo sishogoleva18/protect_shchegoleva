@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контейнер безопасности | Админ-панель</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 50%, #020617 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 24px;
+        }
+        .container { max-width: 1440px; margin: 0 auto; }
+        .nav {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(71, 85, 105, 0.4);
+        }
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-link {
+            padding: 10px 24px;
+            border-radius: 40px;
+            text-decoration: none;
+            color: #cbd5e1;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .nav-link:hover:not(.active) {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+        .header { text-align: center; margin-bottom: 32px; }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Карточки настроек */
+        .settings-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .settings-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        .settings-card h3 {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #60a5fa;
+        }
+        .settings-card input, .settings-card button {
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .settings-card input {
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            width: 150px;
+        }
+        .settings-card button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .blacklist-item {
+            background: rgba(239, 68, 68, 0.2);
+            padding: 6px 12px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px;
+        }
+        .blacklist-item form {
+            display: inline;
+        }
+        .blacklist-item button {
+            background: none;
+            color: #f87171;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 5px;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .recommendation-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            color: #60a5fa;
+        }
+        .recommendation-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .rec-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .chart-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            transition: all 0.3s ease;
+        }
+        .chart-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+        }
+        .chart-card h3 {
+            margin-bottom: 16px;
+            color: #cbd5e1;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-card img { width: 100%; border-radius: 16px; }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin: 32px 0 20px;
+            padding-left: 16px;
+            border-left: 4px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .table-wrapper {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(71, 85, 105, 0.5); }
+        th { color: #94a3b8; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        td { font-size: 0.8rem; }
+
+        .badge-blocked, .badge-passed, .badge-anomaly {
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            font-size: 0.7rem;
+        }
+        .badge-blocked { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-passed { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .badge-anomaly { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+        .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            padding: 4px 12px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-allow { background: #22c55e; color: black; }
+        .btn-block { background: #ef4444; color: white; }
+        .btn-escalate { background: #f59e0b; color: black; }
+        .btn:hover { transform: scale(1.05); opacity: 0.9; }
+
+        code { background: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; }
+        .empty-message { text-align: center; padding: 40px; color: #64748b; }
+        footer { text-align: center; margin-top: 40px; color: #475569; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <div class="logo">🛡️ Security Container</div>
+            <div class="nav-links">
+                <a href="/traffic/" class="nav-link">📊 Мониторинг</a>
+                <a href="/filter_admin/" class="nav-link active">👑 Админ-панель</a>
+            </div>
+        </div>
+
+        <div class="header"><h1>👑 Админ-панель</h1></div>
+
+        <!-- Настройки -->
+        <div class="settings-row">
+            <div class="settings-card">
+                <h3>⚙️ Настройка порога аномалии</h3>
+                <form method="post" action="/set_threshold/">
+                    {% csrf_token %}
+                    <input type="number" name="threshold" value="{{ anomaly_threshold }}" min="50" max="2000" step="10">
+                    <button type="submit">Сохранить</button>
+                </form>
+                <p style="margin-top: 10px; font-size: 0.8rem; color: #94a3b8;">Текущий порог: <strong>{{ anomaly_threshold }}</strong> запросов/мин</p>
+            </div>
+
+            <div class="settings-card">
+                <h3>🚫 Чёрный список IP</h3>
+                <form method="post" action="/add_blacklist/" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    {% csrf_token %}
+                    <input type="text" name="blacklist_ip" placeholder="IP-адрес, например 192.168.1.1">
+                    <button type="submit">➕ Добавить в чёрный список</button>
+                </form>
+                <div style="margin-top: 15px;">
+                    {% for ip in blacklisted_ips %}
+                    <span class="blacklist-item">
+                        🔒 {{ ip }}
+                        <form method="post" action="/remove_blacklist/" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="remove_ip" value="{{ ip }}">
+                            <button type="submit">✖️</button>
+                        </form>
+                    </span>
+                    {% empty %}
+                    <p style="color: #64748b; font-size: 0.8rem;">Чёрный список пуст</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Рекомендации -->
+        <div class="recommendation-card">
+            <h3>💡 Рекомендации</h3>
+            <div class="recommendation-list">
+                {% for rec in recommendations %}
+                <div class="rec-item">📌 {{ rec }}</div>
+                {% empty %}
+                <div class="rec-item">📊 Накопите больше данных для получения рекомендаций</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Графики -->
+        <div class="charts-grid">
+            {% if charts.trend_chart %}
+            <div class="chart-card">
+                <h3>📈 Динамика запросов по времени</h3>
+                <img src="data:image/png;base64,{{ charts.trend_chart }}">
+            </div>
+            {% endif %}
+            {% if charts.source_pie %}
+            <div class="chart-card">
+                <h3>🥧 Распределение типов источников</h3>
+                <img src="data:image/png;base64,{{ charts.source_pie }}">
+            </div>
+            {% endif %}
+            {% if charts.block_rate %}
+            <div class="chart-card">
+                <h3>📊 Эффективность блокировки по источникам</h3>
+                <img src="data:image/png;base64,{{ charts.block_rate }}">
+            </div>
+            {% endif %}
+            {% if charts.top_ips %}
+            <div class="chart-card">
+                <h3>🎯 Топ-5 IP с аномалиями</h3>
+                <img src="data:image/png;base64,{{ charts.top_ips }}">
+            </div>
+            {% endif %}
+        </div>
+        {% if not charts %}
+        <div class="empty-message">📊 Нет данных для графиков. Подождите, пока накопится трафик...</div>
+        {% endif %}
+
+        <!-- Аномальные события -->
+        <div class="section-title"><span>⚠️</span> Аномальные события (требуют решения)</div>
+        {% if anomalies %}
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Время</th><th>IP</th><th>Источник</th><th>Операция</th><th>Запросов</th><th>Статус</th><th>API-ключ</th><th>Действие</th></tr></thead>
+                <tbody>
+                    {% for a in anomalies %}
+                    <tr>
+                        <td>{{ a.timestamp }}</td>
+                        <td><code>{{ a.ip }}</code></td>
+                        <td>{{ a.source_type }}</td>
+                        <td>{{ a.operation_type }}</td>
+                        <td>{{ a.requests_count }}</td>
+                        <td>{% if a.status == 'blocked' %}<span class="badge-blocked">🔒 Заблокирован</span>{% else %}<span class="badge-passed">✅ Пропущен</span>{% endif %}</td>
+                        <td><code>{{ a.api_key|slice:":10" }}...</code></td>
+                        <td class="action-buttons">
+                            <a href="?event_id={{ a.id }}&decision=allow" class="btn btn-allow">✅ Разрешить</a>
+                            <a href="?event_id={{ a.id }}&decision=block" class="btn btn-block">🔒 Заблокировать</a>
+                            <a href="?event_id={{ a.id }}&decision=escalate" class="btn btn-escalate">📞 Эскалировать</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-message">✅ Нет аномальных событий, требующих решения</div>
+        {% endif %}
+
+        <!-- История решений -->
+        <div class="section-title"><span>📝</span> История решений администратора</div>
+        {% if admin_actions %}
+        <div class="table-wrapper" style="max-height: 300px; overflow-y: auto;">
+            </table>
+                <thead><tr><th>Время</th><th>IP</th><th>Источник</th><th>Операция</th><th>Запросов</th><th>Решение</th></tr></thead>
+                <tbody>
+                    {% for action in admin_actions %}
+                    <tr>
+                        <td>{{ action.timestamp }}</td>
+                        <td><code>{{ action.ip|default:"—" }}</code></td>
+                        <td>{{ action.source_type|default:"—" }}</td>
+                        <td>{{ action.operation_type|default:"—" }}</td>
+                        <td>{{ action.requests_count|default:"—" }}</td>
+                        <td>
+                            {% if action.decision == 'allow' %}
+                            <span class="badge-passed">✅ Разрешено</span>
+                            {% elif action.decision == 'block' %}
+                            <span class="badge-blocked">🔒 Заблокировано</span>
+                            {% elif action.decision == 'escalate' %}
+                            <span class="badge-anomaly">📞 Эскалировано</span>
+                            {% else %}
+                            <span class="badge-passed">{{ action.action }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-message">📭 Пока нет действий администратора</div>
+        {% endif %}
+
+        <!-- Все события -->
+        <div class="section-title"><span>📋</span> Все события (последние 50)</div>
+        <div class="table-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table>
+                <thead><tr><th>Время</th><th>IP</th><th>Источник</th><th>Операция</th><th>Запросов</th><th>Статус</th><th>Аномалия</th><th>Решение</th></tr></thead>
+                <tbody>
+                    {% for e in all_events %}
+                    <tr>
+                        <td>{{ e.timestamp }}</td>
+                        <td><code>{{ e.ip }}</code></td>
+                        <td>{{ e.source_type }}</td>
+                        <td>{{ e.operation_type }}</td>
+                        <td>{{ e.requests_count }}</td>
+                        <td>{% if e.status == 'blocked' %}<span class="badge-blocked">🔒 Заблокирован</span>{% else %}<span class="badge-passed">✅ Пропущен</span>{% endif %}</td>
+                        <td>{% if e.is_anomaly %}<span class="badge-anomaly">⚠️ Аномалия</span>{% else %}Норма{% endif %}</td>
+                        <td>{% if e.admin_decision %}{{ e.admin_decision }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <footer>🛡️ Контейнер безопасности | Вариант 41 | Защита от спама и DDoS | Порог аномалии: {{ anomaly_threshold }}</footer>
+    </div>
+</body>
+</html>

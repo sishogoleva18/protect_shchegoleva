@@ -1,22 +1,28 @@
-run = ["python", "manage.py", "runserver", "0.0.0.0:3000"]
-entrypoint = "manage.py"
-modules = ["python-3.10:v18-20230807-322e88b"]
+run = ["python", "manage.py", "runserver", "0.0.0.0:3000"] # Команда запуска проекта.
+entrypoint = "manage.py" 
+modules = ["python-3.10:v18-20230807-322e88b"] # Используемый образ Python.
 
-hidden = [".pythonlibs"]
+hidden = [".pythonlibs"] # Скрытые папки.
 
 [nix]
 channel = "stable-24_05"
+packages = ["lsof"]
 
 [unitTest]
-language = "python3"
+language = "python3" #Настройка тестирования.
 
 [deployment]
 run = ["python", "manage.py", "runserver", "0.0.0.0:3000"]
-deploymentTarget = "gce"
+deploymentTarget = "gce"#Целевая платформа для деплоя.
 
 [[ports]]
 localPort = 3000
 externalPort = 80
+
+[[ports]]
+localPort = 8000
+externalPort = 8000
+exposeLocalhost = true
 
 [agent]
 expertMode = true
